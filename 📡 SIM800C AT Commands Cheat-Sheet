@@ -1,0 +1,74 @@
+
+
+This project demonstrates using the **SIM800C GSM/GPRS module** with an ESP32.  
+Below is a quick reference of the AT commands used in this repo.
+
+---
+
+### 🔹 Basic Communication / Module Info
+
+| Command | Purpose |
+|---------|---------|
+| `AT` | Test communication (should reply `OK`) |
+| `ATI` | Show module information (model, firmware) |
+| `AT+CPIN?` | Check SIM ready / PIN status |
+| `AT+CSQ` | Check signal quality (0–31) |
+| `AT+CREG?` | Network registration status |
+| `AT+COPS?` | Operator name |
+| `AT+CGATT?` | GPRS attach status |
+| `AT+CBC` | Battery voltage / charge |
+
+---
+
+### 🔹 GPRS Bearer Setup (Internet)
+
+| Command | Purpose |
+|---------|---------|
+| `AT+SAPBR=3,1,"CONTYPE","GPRS"` | Set bearer profile 1 to GPRS |
+| `AT+SAPBR=3,1,"APN","<yourAPN>"` | Set APN for your SIM |
+| `AT+SAPBR=1,1` | Open GPRS bearer profile 1 |
+| `AT+SAPBR=2,1` | Query status / IP address |
+
+---
+
+### 🔹 SSL / MQTT Client Setup
+
+| Command | Purpose |
+|---------|---------|
+| `AT+SSLOPT=1,1` | Enable SSL options (depends on broker) |
+| `AT+SMSSL=1` | Select SSL version |
+| `AT+SMCONF="URL","host:port"` | Set MQTT broker URL and port |
+| `AT+SMCONF="USERNAME","xxxx"` | Set MQTT username |
+| `AT+SMCONF="PASSWORD","xxxx"` | Set MQTT password |
+| `AT+SMCONF="CLIENTID","xxxx"` | Set MQTT client ID |
+| `AT+SMCONF="KEEPALIVE",180` | Set keepalive interval (seconds) |
+| `AT+SMCONF="CLEANSS",1` | Clean session (1 = true) |
+| `AT+SMCONN` | Connect to MQTT broker |
+
+---
+
+### 🔹 MQTT Subscribe / Publish
+
+| Command | Purpose |
+|---------|---------|
+| `AT+SMSUB="topic",qos` | Subscribe to a topic |
+| `AT+SMPUB="topic",qos,retain,"payload"` | Publish payload to a topic |
+| `+SMPUBLISH: …` | (unsolicited) broker has sent you a message on subscribed topic |
+
+---
+
+### 🔹 Typical Flow
+
+1. `AT` (check)
+2. `AT+CPIN?` (SIM ready)
+3. `AT+CSQ` (signal)
+4. `AT+SAPBR=3,1,"CONTYPE","GPRS"`
+5. `AT+SAPBR=3,1,"APN","<APN>"`
+6. `AT+SAPBR=1,1` (open bearer)
+7. `AT+SAPBR=2,1` (check IP)
+8. `AT+SMCONF=…` (broker credentials)
+9. `AT+SMCONN` (connect)
+10. `AT+SMSUB="topic",0` (subscribe)
+11. `AT+SMPUB="topic",0,0,"payload"` (publish data)
+
+---
